@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Não encontrada{% endblock %}
+
+{% block conteudo %}
+<h1 class="titulo">Entrega não encontrada</h1>
+<div class="vazio">
+  <p>Não há entrega com o código {{ codigo }} no banco.</p>
+  <p>Se ela acabou de ser criada no portal, o coletor traz em até 30 segundos.</p>
+  <p><a href="/">Voltar para a lista</a></p>
+</div>
+{% endblock %}

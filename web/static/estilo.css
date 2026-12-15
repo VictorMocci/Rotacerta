@@ -1,0 +1,176 @@
+/* RotaSync: tela de operação. Base fria e calma; a cor fica para o status.
+   O único elemento com personalidade é o histórico, desenhado como uma rota. */
+
+:root {
+  --fundo: #eef2f4;      /* asfalto claro */
+  --papel: #ffffff;
+  --tinta: #17212b;
+  --tinta-2: #55636f;
+  --linha: #d3dbe0;
+  --azul: #1d4f91;       /* placa de via */
+  --faixa: #f2b51d;      /* faixa amarela: foco e ponto atual da rota */
+
+  --ok: #1f6f43;      --ok-bg: #e2f1e8;
+  --anda: #1d4f91;    --anda-bg: #e3ecf8;
+  --espera: #6b5a12;  --espera-bg: #f8efcf;
+  --alerta: #9a3412;  --alerta-bg: #fbe5d9;
+  --fim: #4b5560;     --fim-bg: #e7eaed;
+
+  --fonte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 400 1rem/1.5 var(--fonte);
+}
+
+a { color: var(--azul); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--faixa);
+  outline-offset: 2px;
+}
+
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- topo ---- */
+.topo {
+  display: flex; flex-wrap: wrap; gap: .5rem 1.5rem;
+  align-items: baseline; justify-content: space-between;
+  padding: .9rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--azul); color: #fff;
+}
+.marca { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.sinc { margin: 0; font-size: .9rem; color: #d6e2f3; }
+.sinc-fila { margin-left: 1rem; }
+
+.pagina {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.titulo { font-size: 1.75rem; line-height: 1.2; margin: .25rem 0 1rem; }
+
+/* ---- busca e filtros ---- */
+.busca { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.busca input {
+  flex: 1 1 18rem; max-width: 32rem;
+  padding: .6rem .8rem; font: inherit;
+  border: 1px solid var(--linha); border-radius: 6px; background: var(--papel);
+}
+.busca button {
+  padding: .6rem 1.1rem; font: inherit; font-weight: 700;
+  color: #fff; background: var(--azul); border: 0; border-radius: 6px; cursor: pointer;
+}
+.limpar { font-size: .9rem; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+.filtros a {
+  display: inline-flex; gap: .4rem; align-items: baseline;
+  padding: .3rem .7rem; border-radius: 999px;
+  border: 1px solid var(--linha); background: var(--papel);
+  color: var(--tinta); text-decoration: none; font-size: .92rem;
+}
+.filtros a:hover { border-color: var(--tinta-2); }
+.filtros a[aria-current] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.qtd { font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.filtros a[aria-current] .qtd { color: #c9d2d9; }
+
+/* ---- tabela ---- */
+.tabela-rolagem { overflow-x: auto; background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; }
+.tabela { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tabela th {
+  text-align: left; font-weight: 700; font-size: .85rem; color: var(--tinta-2);
+  padding: .7rem .9rem; border-bottom: 2px solid var(--linha); white-space: nowrap;
+}
+.tabela td { padding: .65rem .9rem; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tbody tr:hover { background: #f6f9fb; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.codigo { font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.sub { display: block; color: var(--tinta-2); font-size: .85rem; }
+
+/* ---- selos de status (cor por família de situação) ---- */
+.selo {
+  display: inline-block; padding: .1rem .55rem; border-radius: 4px;
+  font-size: .85rem; font-weight: 700; white-space: nowrap;
+  color: var(--fim); background: var(--fim-bg);
+}
+.selo.st-entregue { color: var(--ok); background: var(--ok-bg); }
+.selo.st-coletada, .selo.st-em_transferencia, .selo.st-em_rota_entrega { color: var(--anda); background: var(--anda-bg); }
+.selo.st-aguardando_coleta { color: var(--espera); background: var(--espera-bg); }
+.selo.st-ocorrencia, .selo.st-devolvida { color: var(--alerta); background: var(--alerta-bg); }
+.selo-grande { font-size: 1rem; padding: .25rem .75rem; }
+
+/* ---- paginação ---- */
+.paginacao { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+.paginacao p { margin: 0; color: var(--tinta-2); }
+.paginacao ul { display: flex; flex-wrap: wrap; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+.paginacao a, .paginacao span {
+  display: inline-block; min-width: 2.2rem; padding: .3rem .6rem; text-align: center;
+  border-radius: 6px; font-variant-numeric: tabular-nums;
+}
+.paginacao a { text-decoration: none; background: var(--papel); border: 1px solid var(--linha); }
+.paginacao [aria-current] { background: var(--tinta); color: #fff; font-weight: 700; }
+.paginacao .inativo { color: #9aa6b0; }
+
+.vazio { background: var(--papel); border: 1px dashed var(--linha); border-radius: 8px; padding: 2rem; max-width: 40rem; }
+.vazio p { margin: 0 0 .5rem; }
+
+/* ---- detalhe ---- */
+.voltar { margin: 0 0 .5rem; font-size: .92rem; }
+.det-topo { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin-bottom: 1.25rem; }
+.det-topo .titulo { margin: 0; }
+.codigo-grande { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+.fichas {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  margin: 0 0 2rem;
+  background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; overflow: hidden;
+}
+/* linhas entre as fichas sem cinza sobrando quando a última linha fica incompleta */
+.ficha { padding: .9rem 1rem; box-shadow: 1px 1px 0 var(--linha); }
+.ficha dt { font-size: .85rem; color: var(--tinta-2); margin-bottom: .2rem; }
+.ficha dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.historico h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+
+/* O histórico como rota: uma estrada vertical com uma parada por ocorrência.
+   A última parada é onde a entrega está agora (marcada com a faixa amarela). */
+.rota { list-style: none; margin: 0; padding: 0 0 0 2.25rem; position: relative; max-width: 44rem; }
+.rota::before {
+  content: ""; position: absolute; left: .7rem; top: .5rem; bottom: .9rem;
+  width: 6px; border-radius: 3px; background: #3b4651;
+}
+.rota::after { /* faixa tracejada no meio da estrada */
+  content: ""; position: absolute; left: calc(.7rem + 2px); top: .5rem; bottom: .9rem; width: 2px;
+  background: repeating-linear-gradient(to bottom, #fff 0 8px, transparent 8px 16px);
+  opacity: .7;
+}
+.parada { position: relative; padding: 0 0 1.4rem; }
+.parada::before {
+  content: ""; position: absolute; left: -1.95rem; top: .3rem;
+  width: 1.1rem; height: 1.1rem; border-radius: 50%;
+  background: var(--papel); border: 3px solid #3b4651; z-index: 1;
+}
+.parada-atual::before { background: var(--faixa); border-color: var(--tinta); box-shadow: 0 0 0 4px rgba(242, 181, 29, .3); }
+.parada time { display: block; font-size: .85rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.parada-desc { margin: .1rem 0 0; font-weight: 700; }
+.parada-atual .parada-desc { font-size: 1.1rem; }
+.parada-local { margin: 0; color: var(--tinta-2); }
+
+.aviso { background: var(--espera-bg); color: var(--espera); border-radius: 8px; padding: .9rem 1.1rem; max-width: 44rem; }
+.aviso p { margin: 0; }
+.aviso p + p { margin-top: .35rem; }
+
+@media (max-width: 40rem) {
+  .tabela th:nth-child(3), .tabela td:nth-child(3),
+  .tabela th:nth-child(5), .tabela td:nth-child(5) { display: none; }
+}

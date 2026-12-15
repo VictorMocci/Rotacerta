@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block cabeca %}
+<script>
+  // Atualiza a lista a cada 30 s, menos enquanto a pessoa digita na busca.
+  setInterval(function () {
+    if (document.activeElement && document.activeElement.id === "busca") return;
+    location.reload();
+  }, 30000);
+</script>
+{% endblock %}
+
+{% macro link(p=pagina, s=status) -%}
+  ?{% if s %}status={{ s | urlencode }}&{% endif %}{% if busca %}busca={{ busca | urlencode }}&{% endif %}pagina={{ p }}
+{%- endmacro %}
+
+{% block conteudo %}
+<h1 class="titulo">Entregas</h1>
+
+<form class="busca" method="get" action="/">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <label class="visualmente-oculto" for="busca">Buscar</label>
+  <input id="busca" name="busca" type="search" value="{{ busca }}"
+         placeholder="Código, nota fiscal, pedido ou destinatário">
+  <button type="submit">Buscar</button>
+  {% if busca %}<a class="limpar" href="/{% if status %}?status={{ status | urlencode }}{% endif %}">Limpar busca</a>{% endif %}
+</form>
+
+<nav class="filtros" aria-label="Filtrar por status">
+  <a href="?{% if busca %}busca={{ busca | urlencode }}{% endif %}"
+     {% if not status %}aria-current="true"{% endif %}>
+    Todas <span class="qtd">{{ total_geral | numero(0) }}</span>
+  </a>
+  {% for s, n in opcoes_status %}
+  <a href="{{ link(1, s) }}" class="st st-{{ s }}" {% if s == status %}aria-current="true"{% endif %}>
+    {{ s | status }} <span class="qtd">{{ n | numero(0) }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+{% if entregas %}
+<div class="tabela-rolagem">
+<table class="tabela">
+  <thead>
+    <tr>
+      <th scope="col">Código</th>
+      <th scope="col">Destinatário</th>
+      <th scope="col">Nota fiscal</th>
+      <th scope="col">Status</th>
+      <th scope="col">Previsão</th>
+      <th scope="col">Última atualização</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in entregas %}
+    <tr>
+      <td><a class="codigo" href="/entregas/{{ e.codigo_rastreio }}">{{ e.codigo_rastreio }}</a></td>
+      <td>
+        {{ e.destinatario_nome or "—" }}
+        <span class="sub">{{ e.destinatario_cidade or "" }}{% if e.destinatario_uf %}/{{ e.destinatario_uf }}{% endif %}</span>
+      </td>
+      <td class="num">{{ e.nota_fiscal or "—" }}</td>
+      <td><span class="selo st-{{ e.status }}">{{ e.status | status }}</span></td>
+      <td class="num">{{ e.previsao_entrega | data }}</td>
+      <td class="num">{{ e.atualizado_em | data_hora }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<nav class="paginacao" aria-label="Páginas">
+  <p>{{ total | numero(0) }} entregas</p>
+  <ul>
+    <li>{% if pagina > 1 %}<a href="{{ link(pagina - 1) }}">Anterior</a>{% else %}<span class="inativo">Anterior</span>{% endif %}</li>
+    {% for n in janela %}
+      {% if n is none %}<li><span class="reticencias">…</span></li>
+      {% elif n == pagina %}<li><span aria-current="page">{{ n }}</span></li>
+      {% else %}<li><a href="{{ link(n) }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+    <li>{% if pagina < paginas %}<a href="{{ link(pagina + 1) }}">Próxima</a>{% else %}<span class="inativo">Próxima</span>{% endif %}</li>
+  </ul>
+</nav>
+{% else %}
+<div class="vazio">
+  {% if busca or status %}
+    <p>Nenhuma entrega com esses filtros.</p>
+    <p><a href="/">Ver todas as entregas</a></p>
+  {% else %}
+    <p>Nenhuma entrega no banco ainda.</p>
+    <p>Suba o coletor: a primeira carga traz a lista em cerca de 1 minuto, e esta página se atualiza sozinha.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

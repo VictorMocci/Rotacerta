@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ e.codigo_rastreio }}{% endblock %}
+
+{% block conteudo %}
+<p class="voltar"><a href="javascript:history.length > 1 ? history.back() : location.assign('/')">Voltar para a lista</a></p>
+
+<header class="det-topo">
+  <h1 class="titulo codigo-grande">{{ e.codigo_rastreio }}</h1>
+  <span class="selo selo-grande st-{{ e.status }}">{{ e.status | status }}</span>
+</header>
+
+<dl class="fichas">
+  <div class="ficha">
+    <dt>Destinatário</dt>
+    <dd>{{ e.destinatario_nome or "—" }}<br>{{ e.destinatario_cidade or "" }}{% if e.destinatario_uf %}/{{ e.destinatario_uf }}{% endif %}</dd>
+  </div>
+  <div class="ficha">
+    <dt>Origem</dt>
+    <dd>{{ e.origem_cidade or "—" }}{% if e.origem_uf %}/{{ e.origem_uf }}{% endif %}</dd>
+  </div>
+  <div class="ficha">
+    <dt>Documentos</dt>
+    <dd>NF {{ e.nota_fiscal or "—" }}<br>Pedido {{ e.pedido_cliente or "—" }}</dd>
+  </div>
+  <div class="ficha">
+    <dt>Carga</dt>
+    <dd>{{ e.peso_kg | numero }} kg, {{ e.volumes or "—" }} volumes<br>
+        Mercadoria {{ e.valor_mercadoria | moeda }}<br>
+        Frete {{ e.valor_frete | moeda }}</dd>
+  </div>
+  <div class="ficha">
+    <dt>Prazos</dt>
+    <dd>Previsão {{ e.previsao_entrega | data }}<br>
+        Entregue em {{ e.entregue_em | data_hora }}</dd>
+  </div>
+  <div class="ficha">
+    <dt>No portal</dt>
+    <dd>Registrada em {{ e.criado_em | data_hora }}<br>
+        Atualizada em {{ e.atualizado_em | data_hora }}</dd>
+  </div>
+</dl>
+
+<section class="historico" aria-labelledby="h-historico">
+  <h2 id="h-historico">Histórico</h2>
+
+  {% if ocorrencias %}
+  <ol class="rota">
+    {% for o in ocorrencias %}
+    <li class="parada{% if loop.last %} parada-atual{% endif %}">
+      <time datetime="{{ o.ocorrido_em.isoformat() }}">{{ o.ocorrido_em | data_hora }}</time>
+      <p class="parada-desc">{{ o.descricao or (o.tipo | status) }}</p>
+      {% if o.local %}<p class="parada-local">{{ o.local }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if e.historico_em is none %}
+  <div class="aviso">
+    <p>O histórico completo desta entrega ainda está na fila do coletor.</p>
+    {% if ultima and not ocorrencias %}
+    <p>Última ocorrência: {{ ultima.descricao }}{% if ultima.local %}, {{ ultima.local }}{% endif %}.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Entregas{% endblock %} | RotaSync</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', path='estilo.css') }}">
+  {% block cabeca %}{% endblock %}
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">RotaSync</a>
+    <p class="sinc" role="status">
+      {% if coletor.ultima %}
+        Sincronizado {{ coletor.ultima }}
+      {% else %}
+        Aguardando a primeira sincronização
+      {% endif %}
+      {% if coletor.pendentes %}
+        <span class="sinc-fila">{{ coletor.pendentes | numero(0) }} históricos na fila</span>
+      {% endif %}
+    </p>
+  </header>
+  <main class="pagina">
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>
