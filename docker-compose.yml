@@ -18,5 +18,31 @@ services:
       timeout: 3s
       retries: 10
 
+  coletor:
+    build: ./coletor
+    # on-failure: reinicia se o programa quebrar, mas não quando ele para
+    # de propósito (acesso recusado pelo portal)
+    restart: on-failure
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db       # dentro do Docker o banco se chama "db"
+      POSTGRES_PORTA: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORTA: "5432"
+    ports:
+      - "${WEB_PORTA:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   dados_db:

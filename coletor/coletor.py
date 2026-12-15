@@ -115,7 +115,9 @@ def rodar(uma_vez=False, max_historico=None):
             except PortalErro as e:
                 if e.erro in ERROS_FATAIS:
                     log.error("portal recusou o acesso (%s: %s); parando", e.erro, e.mensagem)
-                    sys.exit(1)
+                    # código 0 de propósito: com restart on-failure o Docker NÃO
+                    # reinicia, senão viraria login em laço
+                    sys.exit(0)
                 espera = ESPERA_LIMITE_LOGIN if e.erro == "limite_excedido" else ESPERA_APOS_ERRO
                 log.error("falha no portal (%s); nova tentativa em %d s", e, espera)
                 time.sleep(espera)
