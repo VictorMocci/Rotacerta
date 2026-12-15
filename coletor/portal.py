@@ -140,8 +140,10 @@ class Portal:
             else:
                 self._ultima = time.monotonic()
                 ms = (self._ultima - inicio) * 1000
-                log.info("%s %s %s -> %s (%.0f ms)", metodo, caminho,
-                         kwargs.get("params") or "", resp.status_code, ms)
+                # sucesso só aparece com log em DEBUG; o resto aparece sempre
+                nivel = logging.DEBUG if resp.status_code < 300 else logging.INFO
+                log.log(nivel, "%s %s %s -> %s (%.0f ms)", metodo, caminho,
+                        kwargs.get("params") or "", resp.status_code, ms)
                 self._ler_limite(resp)
 
                 if resp.status_code == 429:
