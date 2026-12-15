@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Anotações pessoais (fora do repositório)
+CLAUDE.md
+desafio-rotacerta.md
+mapeamento-portal.md
