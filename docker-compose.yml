@@ -27,6 +27,7 @@ services:
     environment:
       POSTGRES_HOST: db       # dentro do Docker o banco se chama "db"
       POSTGRES_PORTA: "5432"
+      TZ: "<-03>3"            # horário de Brasília nos logs (UTC-3, sem horário de verão)
     depends_on:
       db:
         condition: service_healthy

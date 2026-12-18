@@ -27,9 +27,8 @@ ESPERA_APOS_ERRO = 30       # portal fora do ar mesmo depois dos retries
 ESPERA_LIMITE_LOGIN = 300   # login com limite_excedido: o portal pede minutos
 
 
-def paginar(portal, params):
-    """Percorre todas as páginas da lista; entrega (página, dados) uma a uma."""
-    pagina = 1
+def paginar(portal, params, pagina=1):
+    """Percorre as páginas da lista a partir de 'pagina'; entrega (página, dados) uma a uma."""
     while True:
         dados = portal.get("/v2/entregas", params={**params, "pagina": pagina, "por_pagina": POR_PAGINA})
         yield pagina, dados
@@ -39,10 +38,17 @@ def paginar(portal, params):
 
 
 def carga_completa(portal, conn):
-    log.info("carga completa: início")
+    """Carga de todas as páginas, mais antigas primeiro.
+
+    Grava a última página concluída: se o portal cair no meio, a próxima
+    tentativa continua dali (com ordenar=criado_em as páginas não se deslocam).
+    """
+    inicio = int(db.ler_estado(conn, "carga_pagina") or 0) + 1
+    log.info("carga completa: %s", "início" if inicio == 1 else f"retomando da página {inicio}")
     total_novas = total_atual = 0
-    for pagina, dados in paginar(portal, {"ordenar": "criado_em"}):
+    for pagina, dados in paginar(portal, {"ordenar": "criado_em"}, inicio):
         novas, atual = db.gravar_entregas(conn, dados["itens"])
+        db.salvar_estado(conn, "carga_pagina", str(pagina))
         total_novas += novas
         total_atual += atual
         log.info("carga completa: página %d/%d, %d itens (%d novas)",
